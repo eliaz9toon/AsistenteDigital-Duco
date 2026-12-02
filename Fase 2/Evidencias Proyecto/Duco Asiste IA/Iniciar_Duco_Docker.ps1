@@ -41,8 +41,27 @@ try {
     if ($health.service -ne 'duco-admin') { throw 'La API de Duco no respondio como se esperaba.' }
     $null = Invoke-WebRequest -UseBasicParsing -Uri 'http://127.0.0.1:6080/vnc.html' -TimeoutSec 15
 
+    # Si la base no tiene ningun administrador (primera vez), crea uno de demostracion con una clave generada.
+    $countCode = "import sys; sys.path.insert(0, '/app/admin-app'); import app; c = app.connect().cursor(); c.execute('SELECT COUNT(*) FROM USUARIOS_ADMIN'); print(c.fetchone()[0])"
+    $adminCount = ($countCode | & docker compose exec -T dashboard /opt/venv/bin/python - 2>$null | Select-Object -Last 1)
+    $demoLines = $null
+    if ("$adminCount".Trim() -eq '0') {
+        $demoLines = & docker compose exec -T dashboard /opt/venv/bin/python /app/admin-app/create_admin.py --name 'Administrador Demo' --email 'admin@duco.local' --generate
+        if ($LASTEXITCODE -ne 0) { throw "No se pudo crear el administrador de demostracion: $demoLines" }
+    }
+
     Write-Host 'Duco web: http://127.0.0.1:8765/duco'
     Write-Host 'Dashboard: http://127.0.0.1:6080/vnc.html?autoconnect=true'
+    if ($demoLines) {
+        Write-Host ''
+        Write-Host 'Cuenta de administrador creada para esta base (guarda la clave, solo se muestra ahora):'
+        Write-Host '  Usuario: admin@duco.local'
+        $passLine = $demoLines | Where-Object { $_ -match 'Contrase' } | Select-Object -Last 1
+        Write-Host ('  ' + ($passLine -replace '^.*?:\s*', 'Clave: '))
+    } elseif ("$adminCount".Trim() -match '^\d+$') {
+        Write-Host ''
+        Write-Host 'La base ya tiene administradores: inicia sesion con tu cuenta.'
+    }
 } finally {
     Pop-Location
 }

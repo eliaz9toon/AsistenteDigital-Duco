@@ -320,7 +320,11 @@ Si ya tienes el servidor web u Ollama de Windows usando los puertos 8765 o
 seguir encendido porque el contenedor se publica en el puerto 11521. La primera
 ejecución requiere Internet para descargar las imágenes y el modelo.
 
-Para crear una cuenta de administrador de esta base, ejecuta:
+Con `Iniciar_Duco_Docker.ps1`, si la base de Docker aun no tiene ningun administrador, el script crea uno de
+demostracion (`admin@duco.local`) con una clave generada y la muestra una sola vez al terminar; ese es el usuario para
+iniciar sesion en el dashboard. Si ya hay administradores, no crea nada.
+
+Para crear otra cuenta de administrador en esta base, ejecuta:
 
 ```powershell
 docker compose exec dashboard /opt/venv/bin/python /app/admin-app/create_admin.py --name "Tu Nombre" --email "tu@correo.cl"
