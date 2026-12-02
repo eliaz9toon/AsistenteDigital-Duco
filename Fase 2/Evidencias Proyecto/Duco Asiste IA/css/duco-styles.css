@@ -613,8 +613,8 @@
   background: #035bb3; color: #fff; border-color: #035bb3; box-shadow: 0 2px 6px rgba(3, 91, 179, .25);
 }
 #duco-assistant-container .duco-typing-indicator {
-  flex-shrink: 0; margin: 0 18px 12px; padding: 11px 14px; gap: 5px;
-  background: #edf3fa; border-radius: 12px; max-height: 30px;
+  flex-shrink: 0; align-self: flex-start; margin: 0; padding: 11px 14px; gap: 5px;
+  background: #edf3fa; border-radius: 12px 12px 12px 4px; align-items: center;
 }
 #duco-assistant-container .duco-typing-indicator span { width: 6px; height: 6px; background: #6c97c4; }
 #duco-assistant-container .duco-input-area {

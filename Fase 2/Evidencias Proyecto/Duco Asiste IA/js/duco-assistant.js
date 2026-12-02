@@ -206,13 +206,7 @@ class DucoAssistant {
 
             <div id="${this.messagesId}" class="duco-messages" role="log" aria-live="polite"></div>
 
-            <!-- Indicador de escritura -->
-            <div id="${this.typingIndicatorId}" class="duco-typing-indicator" style="display:none;">
-              <strong class="duco-typing-label" aria-live="polite"></strong>
-              <span></span>
-              <span></span>
-              <span></span>
-            </div>
+            <!-- El indicador de escritura se crea dentro de la lista de mensajes (ver ensureTypingIndicator) -->
 
             <div class="duco-input-area">
               <div class="duco-composer">
@@ -2828,12 +2822,37 @@ class DucoAssistant {
    * Mostrar indicador de escritura
    */
   showTypingIndicator(label = '') {
-    const indicator = document.getElementById(this.typingIndicatorId);
+    const indicator = this.ensureTypingIndicator();
     if (indicator) {
       const text = indicator.querySelector('.duco-typing-label');
       if (text) { text.textContent = label; text.hidden = !label; }
       indicator.style.display = 'flex';
+      const messages = indicator.parentElement;
+      if (messages) messages.scrollTop = messages.scrollHeight;
     }
+  }
+
+  /**
+   * La burbuja de «escribiendo…» vive dentro de la conversación, como el último mensaje del asistente.
+   * Se crea si no existe (al reiniciar la conversación la lista se vacía) y se mueve siempre al final.
+   */
+  ensureTypingIndicator() {
+    const messages = document.getElementById(this.messagesId);
+    if (!messages) return null;
+    let indicator = document.getElementById(this.typingIndicatorId);
+    if (!indicator) {
+      indicator = document.createElement('div');
+      indicator.id = this.typingIndicatorId;
+      indicator.className = 'duco-typing-indicator';
+      indicator.style.display = 'none';
+      const label = document.createElement('strong');
+      label.className = 'duco-typing-label';
+      label.setAttribute('aria-live', 'polite');
+      indicator.appendChild(label);
+      for (let i = 0; i < 3; i += 1) indicator.appendChild(document.createElement('span'));
+    }
+    if (indicator.parentElement !== messages || messages.lastElementChild !== indicator) messages.appendChild(indicator);
+    return indicator;
   }
 
   /**
