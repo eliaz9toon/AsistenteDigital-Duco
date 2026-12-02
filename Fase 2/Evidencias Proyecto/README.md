@@ -36,6 +36,20 @@ confirmar que el modelo está descargado, espera a que termine el lanzador. Si u
 los puertos `8765`, `6080`, `11521` o `11434`, libera el puerto correspondiente
 antes de arrancar los contenedores.
 
+### Entrar por primera vez al dashboard
+
+Si la base de Docker no tiene cuentas del panel, el lanzador crea el usuario
+`admin@duco.local` y muestra en PowerShell una contraseña de demostración
+generada al momento. Abre el dashboard, pulsa **Entrar como administrador**
+e ingresa ese correo y la contraseña que apareció en la terminal.
+
+En los siguientes arranques, usa la cuenta ya creada. Si olvidaste su
+contraseña, ejecuta este comando para elegir una nueva:
+
+```powershell
+docker compose exec dashboard /opt/venv/bin/python /app/admin-app/create_admin.py --email "admin@duco.local" --reset
+```
+
 ### Crear cuentas para probar los roles
 
 Ejecuta cada comando por separado y elige la contraseña que te pida. Las cuentas
