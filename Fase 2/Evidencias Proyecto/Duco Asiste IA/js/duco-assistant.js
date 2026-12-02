@@ -184,7 +184,7 @@ class DucoAssistant {
           <!-- Avatar y botón de apertura -->
           <button type="button" class="duco-avatar-button" aria-label="Abrir chat con Duco" aria-expanded="false" aria-controls="${this.chatPanelId}">
             <div class="duco-avatar">
-              <img src="/dibujos/Duco idle.png" alt="Duco Avatar" class="duco-avatar-img">
+              <img src="/dibujos/duco idle.png" alt="Duco Avatar" class="duco-avatar-img">
             </div>
           </button>
 
@@ -192,7 +192,7 @@ class DucoAssistant {
           <div id="${this.chatPanelId}" class="duco-chat-panel" role="region" aria-label="Chat con Duco" aria-hidden="true" inert>
             <div class="duco-header">
               <div class="duco-identity">
-                <img src="/dibujos/Duco idle.png" alt="" class="duco-header-avatar">
+                <img src="/dibujos/duco idle.png" alt="" class="duco-header-avatar">
                 <div class="duco-identity-text">
                   <h3>Duco</h3>
                   <span>Tu asistente Duoc UC</span>
@@ -397,6 +397,13 @@ class DucoAssistant {
   // ---- Nombre de quien usa el chat -----------------------------------------------------------------------------
   nameRequired() { return window.ducoConfig?.requireUserName !== false; }
 
+  /** Saludo cuando aún no hay nombre: se presenta y deja la pregunta de ayuda para después de conocerlo. */
+  firstWelcome() {
+    return this.nameRequired()
+      ? '¡Hola! 👋 Soy Duco, tu asistente virtual de Duoc UC. ¡Qué bueno tenerte por aquí!'
+      : '¡Hola! 👋 Soy Duco, tu asistente virtual de Duoc UC. ¿Cómo puedo ayudarte hoy?';
+  }
+
   getUserName() {
     try { return sessionStorage.getItem('ducoUserName') || ''; } catch (error) { return ''; }
   }
@@ -441,7 +448,7 @@ class DucoAssistant {
     const content = document.createElement('div');
     content.className = 'duco-message-content';
     const text = document.createElement('p');
-    text.textContent = 'Antes de empezar, ¿cómo te llamas? Solo tu nombre o un apodo: lo guardo para llevar el registro de quién usa el asistente. No pido RUT, correo ni teléfono.';
+    text.textContent = 'Antes de empezar, ¿cómo te llamas? Puedes decirme tu nombre o un apodo; lo guardo solo para saber quién conversa conmigo. No necesito RUT, correo ni teléfono.';
     const form = document.createElement('form');
     form.className = 'duco-name-form';
     const input = document.createElement('input');
@@ -600,7 +607,17 @@ class DucoAssistant {
     const reset = document.getElementById('duco-reset-btn');
     const needsName = this.nameRequired() && !this.userName;
     const input = document.getElementById(this.inputId);
-    if (input) input.disabled = needsName;
+    if (input) {
+      input.disabled = needsName;
+      // Mientras falta el nombre el campo explica qué hacer; al tenerlo vuelve a su texto normal.
+      if (needsName) {
+        if (!input.dataset.ducoPlaceholder) input.dataset.ducoPlaceholder = input.placeholder;
+        input.placeholder = 'Primero cuéntame cómo te llamas 😊';
+      } else if (input.dataset.ducoPlaceholder) {
+        input.placeholder = input.dataset.ducoPlaceholder;
+        delete input.dataset.ducoPlaceholder;
+      }
+    }
     if (send) send.disabled = this.isProcessing || needsName;
     if (reset) reset.disabled = this.isProcessing;
   }
@@ -2835,7 +2852,7 @@ class DucoAssistant {
   showWelcomeMessage() {
       try {
         if (window.chatHandler && window.chatHandler.messages.length === 0) {
-          const welcome = '¡Hola! 👋 Soy Duco, tu asistente virtual de Duoc UC. ¿Cómo puedo ayudarte hoy?';
+          const welcome = this.userName ? '¡Hola! 👋 Soy Duco, tu asistente virtual de Duoc UC. ¿Cómo puedo ayudarte hoy?' : this.firstWelcome();
           window.chatHandler.addAssistantMessage(welcome);
           this.displayMessage(welcome, 'assistant');
         } else if (window.chatHandler && window.chatHandler.messages.length > 0) {
