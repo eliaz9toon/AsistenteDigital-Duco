@@ -71,6 +71,7 @@ services:
     build:
       context: .
       dockerfile: docker/Dashboard.Dockerfile
+    init: true  # sin esto xvfb-run se queda esperando al arrancar y el dashboard nunca abre
     environment: *duco-database
     depends_on:
       oracle:
