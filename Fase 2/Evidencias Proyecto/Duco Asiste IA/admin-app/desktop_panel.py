@@ -18,6 +18,32 @@ INK, MUTED, BG, CARD = "#132a3f", "#506478", "#f2f5f8", "#ffffff"
 ID_BG, FK_BG = "#eef5ff", "#f7f2ff"
 
 
+def add_eye_button(entry):
+    """Ícono de ojo dentro del campo de contraseña: ojo = mostrar; ojo tachado (con cruceta) = ocultar. Dibujado, no usa emojis ni fuentes."""
+    canvas = tk.Canvas(entry, width=26, height=18, bg="white", highlightthickness=0, cursor="hand2")
+    canvas.place(relx=1.0, rely=0.5, anchor="e", x=-4)
+    state = {"shown": False}
+    ink = "#4b5563"
+
+    def draw():
+        canvas.delete("all")
+        canvas.create_polygon(2, 9, 8, 3, 18, 3, 24, 9, 18, 15, 8, 15, smooth=True, outline=ink, fill="", width=2)
+        canvas.create_oval(10, 6, 16, 12, fill=ink, outline=ink)
+        if state["shown"]:
+            canvas.create_line(4, 16, 22, 2, fill="white", width=5)
+            canvas.create_line(4, 16, 22, 2, fill=ink, width=2)
+        entry.configure(show="" if state["shown"] else "*")
+
+    def toggle(_event=None):
+        state["shown"] = not state["shown"]
+        draw()
+        return "break"
+
+    canvas.bind("<Button-1>", toggle)
+    draw()
+    return canvas
+
+
 def short(value, limit: int = 110) -> str:
     """Texto en una sola línea y recortado, para mostrarlo en una celda."""
     text = "—" if value is None or value == "" else " ".join(str(value).split())
@@ -495,6 +521,7 @@ class UserDialog(tk.Toplevel):
             entry = ttk.Entry(body, width=44, show="*" if secret else "")
             entry.pack(fill="x", pady=(2, 10))
             self.entries[key] = entry
+        add_eye_button(self.entries["password"])
         ttk.Label(body, text="Rol").pack(anchor="w")
         self.role = ttk.Combobox(body, state="readonly", width=42, values=[f"{r} — {d}" for r, d in ROLE_HELP.items()])
         self.role.current(2)
@@ -584,6 +611,8 @@ class PasswordDialog(tk.Toplevel):
         for label, entry in (("Contraseña actual", self.current), ("Contraseña nueva (mínimo 8, con letras y números)", self.new)):
             ttk.Label(body, text=label).pack(anchor="w")
             entry.pack(fill="x", pady=(2, 10))
+        add_eye_button(self.current)
+        add_eye_button(self.new)
         self.error = ttk.Label(body, text="", foreground="#a12b2b", wraplength=340)
         self.error.pack(anchor="w")
         ttk.Button(body, text="Guardar", command=self.save).pack(anchor="e", pady=(8, 0))

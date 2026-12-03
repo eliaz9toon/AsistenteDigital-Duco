@@ -309,6 +309,7 @@ class Dashboard:
         ttk.Label(body, text="Contraseña").pack(anchor="w")
         password = ttk.Entry(body, show="*", width=38)
         password.pack(fill="x", pady=(3, 12))
+        desktop_panel.add_eye_button(password)
 
         def submit():
             try:
